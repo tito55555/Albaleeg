@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>موقع البليغ الأزهري | الأستاذ طاهر محمود محمد شعبان</title>
+  <meta name="theme-color" content="#0c1f3d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="موقع البليغ" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230c1f3d'/%3E%3Crect x='6' y='6' width='116' height='116' rx='24' fill='none' stroke='%23c89b3c' stroke-width='4'/%3E%3Ctext x='64' y='88' text-anchor='middle' font-size='74' font-family='serif' font-weight='bold' fill='%23e5b95c'%3E%D8%A8%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230c1f3d'/%3E%3Crect x='6' y='6' width='116' height='116' rx='24' fill='none' stroke='%23c89b3c' stroke-width='4'/%3E%3Ctext x='64' y='88' text-anchor='middle' font-size='74' font-family='serif' font-weight='bold' fill='%23e5b95c'%3E%D8%A8%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
@@ -12,6 +18,7 @@
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -282,6 +289,27 @@
             <h3 class="text-base font-black text-navy-800">قسم الامتحانات</h3>
             <p class="text-xs text-slate-600 mt-1 leading-relaxed">اختبارات إلكترونية بتصحيح فوري وبنك امتحانات الأزهر.</p>
           </button>
+        </div>
+
+        <!-- Honor Roll (لوحة شرف أوائل البليغ) -->
+        <div class="mt-12 bg-white rounded-3xl p-6 sm:p-8 border-2 border-gold-500/30 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-100 text-gold-600 text-xs font-extrabold mb-1.5">
+                <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
+                <span>المتفوقون في الامتحانات الإلكترونية</span>
+              </span>
+              <h3 class="text-2xl font-black text-navy-800">لوحة شرف أوائل البليغ</h3>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-jump="exams" class="px-4 py-2 rounded-xl bg-azhar-800 hover:bg-azhar-700 text-white text-xs font-extrabold transition">اختبر نفسك لتدخل اللوحة</button>
+              <button id="openVipModalBtn" type="button" class="px-4 py-2 rounded-xl bg-gold-100 hover:bg-gold-200 text-navy-900 border border-gold-400/50 text-xs font-black transition inline-flex items-center gap-1.5">
+                <i data-lucide="key-round" class="w-3.5 h-3.5 text-gold-600"></i>
+                <span id="vipStatusBtnText">تفعيل كود المجموعة الحصري</span>
+              </button>
+            </div>
+          </div>
+          <div id="honorRollGrid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
         </div>
 
         <!-- Ask the Teacher Box -->
@@ -748,7 +776,9 @@
         <button type="button" data-admin-tab="add-audio" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-extrabold bg-white border border-slate-200 text-slate-700">إضافة / تسجيل محاضرة صوتية</button>
         <button type="button" data-admin-tab="add-media" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-extrabold bg-white border border-slate-200 text-slate-700">إضافة فيديو أو صورة</button>
         <button type="button" data-admin-tab="manage-bookings" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-extrabold bg-white border border-slate-200 text-slate-700">حجوزات السنة الدراسية</button>
+        <button type="button" data-admin-tab="add-quiz" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-extrabold bg-white border border-slate-200 text-slate-700">إضافة سؤال امتحان</button>
         <button type="button" data-admin-tab="manage-qa" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-extrabold bg-white border border-slate-200 text-slate-700">الرد على أسئلة الطلاب</button>
+        <button type="button" data-admin-tab="vip-settings" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-extrabold bg-white border border-slate-200 text-slate-700">الكود الحصري والـ QR</button>
       </div>
 
       <!-- Admin Tab 1: Add Book -->
@@ -787,6 +817,10 @@
             <label class="block text-sm font-extrabold text-navy-800 mb-1">ملخص ومحتوى الكتاب أو الدرس *</label>
             <textarea id="admBookContent" rows="4" required placeholder="اكتب وصف الكتاب أو ملخص القواعد..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold"></textarea>
           </div>
+          <div class="sm:col-span-2 flex items-center gap-2 bg-gold-100/50 p-3 rounded-xl border border-gold-400/40">
+            <input id="admBookVip" type="checkbox" class="w-4 h-4 accent-navy-800" />
+            <label for="admBookVip" class="text-xs sm:text-sm font-extrabold text-navy-800">محتوى حصري لطلاب مجموعتي فقط (يُفتح بكود المجموعة 🔒)</label>
+          </div>
           <div class="sm:col-span-2">
             <button type="submit" class="px-6 py-3 rounded-xl bg-navy-800 hover:bg-navy-700 text-white font-black text-sm transition inline-flex items-center gap-2">
               <i data-lucide="upload-cloud" class="w-4 h-4 text-gold-400"></i>
@@ -794,6 +828,10 @@
             </button>
           </div>
         </form>
+        <div class="mt-8 pt-6 border-t border-slate-200">
+          <h4 class="text-base font-black text-navy-800 mb-3">إدارة الكتب المنشورة (حذف)</h4>
+          <div id="adminBooksManageList" class="space-y-2"></div>
+        </div>
       </div>
 
       <!-- Admin Tab 2: Add / Record Audio -->
@@ -831,10 +869,18 @@
               <input id="admAudioFile" type="file" accept="audio/*" class="block w-full text-xs text-slate-600 file:ml-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-navy-800 file:text-white" />
             </div>
           </div>
+          <div class="sm:col-span-2 flex items-center gap-2 bg-gold-100/50 p-3 rounded-xl border border-gold-400/40">
+            <input id="admAudioVip" type="checkbox" class="w-4 h-4 accent-navy-800" />
+            <label for="admAudioVip" class="text-xs sm:text-sm font-extrabold text-navy-800">محاضرة حصرية لطلاب مجموعتي فقط (تُفتح بكود المجموعة 🔒)</label>
+          </div>
           <div class="sm:col-span-2">
             <button type="submit" class="px-6 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-black text-sm transition">نشر المحاضرة الصوتية</button>
           </div>
         </form>
+        <div class="mt-8 pt-6 border-t border-slate-200">
+          <h4 class="text-base font-black text-navy-800 mb-3">إدارة المحاضرات الصوتية (حذف)</h4>
+          <div id="adminAudiosManageList" class="space-y-2"></div>
+        </div>
       </div>
 
       <!-- Admin Tab 3: Add Video or Photo -->
@@ -873,10 +919,18 @@
             <label class="block text-sm font-extrabold text-navy-800 mb-1">وصف مختصر *</label>
             <input id="admMediaDesc" type="text" required placeholder="ملخص ما سيتعلمه الطالب من هذا الفيديو أو الصورة" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold" />
           </div>
+          <div class="sm:col-span-2 flex items-center gap-2 bg-gold-100/50 p-3 rounded-xl border border-gold-400/40">
+            <input id="admMediaVip" type="checkbox" class="w-4 h-4 accent-navy-800" />
+            <label for="admMediaVip" class="text-xs sm:text-sm font-extrabold text-navy-800">فيديو/صورة حصرية لطلاب مجموعتي فقط 🔒</label>
+          </div>
           <div class="sm:col-span-2">
             <button type="submit" class="px-6 py-3 rounded-xl bg-azhar-800 hover:bg-azhar-700 text-white font-black text-sm transition">إضافة إلى معرض الصور والفيديوهات</button>
           </div>
         </form>
+        <div class="mt-8 pt-6 border-t border-slate-200">
+          <h4 class="text-base font-black text-navy-800 mb-3">إدارة الصور والفيديوهات (حذف)</h4>
+          <div id="adminMediaManageList" class="space-y-2"></div>
+        </div>
       </div>
 
       <!-- Admin Tab 4: Manage Bookings -->
@@ -903,10 +957,82 @@
         </div>
       </div>
 
-      <!-- Admin Tab 5: Q&A -->
-      <div id="admin-tab-manage-qa" class="admin-panel hidden bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
-        <h3 class="text-xl font-black text-navy-800">أسئلة الطلاب والرد عليها</h3>
-        <div id="adminQaList" class="space-y-4"></div>
+      <!-- Admin Tab 5: Add Quiz Question -->
+      <div id="admin-tab-add-quiz" class="admin-panel hidden bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+        <h3 class="text-xl font-black text-navy-800">إضافة سؤال جديد لبنك الامتحانات الإلكترونية</h3>
+        <form id="adminQuizForm" class="grid sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-sm font-extrabold text-navy-800 mb-1">نص السؤال *</label>
+            <input id="admQuizQ" type="text" required placeholder="مثال: إعراب كلمة (المجتهدون) في جملة كوفئ المجتهدون:" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-sm font-extrabold text-navy-800 mb-1">الفرع *</label>
+            <select id="admQuizCat" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold">
+              <option value="النحو">النحو</option>
+              <option value="الصرف">الصرف</option>
+              <option value="البلاغة">البلاغة</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-extrabold text-navy-800 mb-1">رقم الإجابة الصحيحة *</label>
+            <select id="admQuizCorrect" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold">
+              <option value="0">الاختيار الأول (أ)</option>
+              <option value="1">الاختيار الثاني (ب)</option>
+              <option value="2">الاختيار الثالث (ج)</option>
+              <option value="3">الاختيار الرابع (د)</option>
+            </select>
+          </div>
+          <div><input id="admQuizOpt0" type="text" required placeholder="الاختيار الأول (أ) *" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold" /></div>
+          <div><input id="admQuizOpt1" type="text" required placeholder="الاختيار الثاني (ب) *" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold" /></div>
+          <div><input id="admQuizOpt2" type="text" required placeholder="الاختيار الثالث (ج) *" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold" /></div>
+          <div><input id="admQuizOpt3" type="text" required placeholder="الاختيار الرابع (د) *" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold" /></div>
+          <div class="sm:col-span-2">
+            <label class="block text-sm font-extrabold text-navy-800 mb-1">تفسير الإجابة الصحيحة (يظهر للطالب بعد الحل) *</label>
+            <input id="admQuizExp" type="text" required placeholder="اشرح السبب النحوي أو البلاغي باختصار..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold" />
+          </div>
+          <div class="sm:col-span-2">
+            <button type="submit" class="px-6 py-3 rounded-xl bg-azhar-800 hover:bg-azhar-700 text-white font-black text-sm transition">إضافة السؤال لبنك الامتحانات</button>
+          </div>
+        </form>
+        <div class="pt-6 border-t border-slate-200">
+          <h4 class="text-base font-black text-navy-800 mb-3">أسئلة بنك الامتحانات الحالية (حذف)</h4>
+          <div id="adminQuizManageList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Admin Tab 6: Q&A & Honor Roll -->
+      <div id="admin-tab-manage-qa" class="admin-panel hidden bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+        <div class="space-y-4">
+          <h3 class="text-xl font-black text-navy-800">أسئلة الطلاب والرد عليها</h3>
+          <div id="adminQaList" class="space-y-4"></div>
+        </div>
+        <div class="pt-6 border-t border-slate-200 space-y-3">
+          <h3 class="text-lg font-black text-navy-800">إدارة لوحة شرف أوائل البليغ</h3>
+          <div id="adminHonorManageList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Admin Tab 7: VIP Code & App Share -->
+      <div id="admin-tab-vip-settings" class="admin-panel hidden bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+        <div>
+          <h3 class="text-xl font-black text-navy-800">كود التفعيل الحصري لطلاب مجموعتك</h3>
+          <p class="text-sm text-slate-600 font-semibold mt-1">أعطِ هذا الكود لطلابك في السنتر فقط ليتمكنوا من فتح الكتب أو الصوتيات أو الفيديوهات المقفلة (🔒)، ويمكنك تغييره كل شهر.</p>
+        </div>
+        <form id="adminVipForm" class="flex flex-col sm:flex-row gap-3 max-w-lg">
+          <input id="admVipCodeInput" type="text" required placeholder="مثال: BALEEG2026" class="flex-1 px-4 py-3 rounded-xl border border-slate-200 text-sm font-black uppercase" dir="ltr" />
+          <button type="submit" class="px-6 py-3 rounded-xl bg-navy-800 hover:bg-navy-700 text-white font-black text-sm transition">تحديث الكود الحصري</button>
+        </form>
+        <div class="p-4 rounded-2xl bg-azhar-50 border border-azhar-100 text-sm font-bold text-azhar-900 space-y-1">
+          <div>رابط موقعك المباشر للمشاركة والطباعة على أغلفة سلسلة البليغ:</div>
+          <div class="font-black text-navy-800 select-all" dir="ltr">https://tito55555.github.io/Albaleeg/</div>
+          <div class="pt-4 flex flex-col sm:flex-row items-center gap-4">
+            <canvas id="siteQrCanvas" class="rounded-2xl border-2 border-gold-500/40 bg-white p-2 shadow-sm"></canvas>
+            <div class="space-y-2 text-center sm:text-right">
+              <p class="text-xs font-bold text-slate-600">رمز QR جاهز للطباعة على أغلفة كتب ومذكرات سلسلة البليغ وكشكول المتابعة:</p>
+              <button id="downloadQrBtn" type="button" class="px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-white text-xs font-extrabold transition">تحميل صورة الباركود (PNG)</button>
+            </div>
+          </div>
+        </div>
       </div>
       </div>
     </section>
@@ -936,6 +1062,26 @@
           <span>فتح الرابط</span>
         </a>
       </div>
+    </div>
+  </div>
+
+  <!-- VIP Code Unlock Modal -->
+  <div id="vipModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-5 border-2 border-gold-500/40">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2 text-navy-800 font-black text-lg">
+          <i data-lucide="key-round" class="w-5 h-5 text-gold-600"></i>
+          <span>كود طلاب مجموعة البليغ</span>
+        </div>
+        <button id="closeVipModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-sm font-semibold text-slate-600 leading-relaxed">أدخل كود المجموعة الشهري الذي حصلت عليه من الأستاذ طاهر محمود لفتح جميع المذكرات والمحاضرات الحصرية فورًا.</p>
+      <form id="vipUnlockForm" class="space-y-3">
+        <input id="studentVipInput" type="text" required placeholder="أدخل الكود هنا..." class="w-full px-4 py-3 rounded-xl border border-slate-200 text-center text-base font-black uppercase focus:outline-none focus:border-gold-500" dir="ltr" />
+        <button type="submit" class="w-full py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-black text-sm transition">تفعيل وفتح المحتوى الحصري</button>
+      </form>
     </div>
   </div>
 
@@ -1188,7 +1334,12 @@
           correct: 1,
           explanation: 'الإنشاء الطلبي خمسة أنواع: الأمر، النهي، الاستفهام، التمني، والنداء.'
         }
-      ]
+      ],
+      honorRoll: [
+        { id: 'h-1', name: 'أحمد محمود حسن', category: 'النحو والصرف', score: '6 / 6', percent: 100 },
+        { id: 'h-2', name: 'مريم طارق عبد الله', category: 'البلاغة الأزهرية', score: '5 / 6', percent: 83 }
+      ],
+      vipCode: 'BALEEG2026'
     };
 
     // ==================== FIREBASE CLOUD CONFIGURATION ====================
@@ -1228,6 +1379,17 @@
           subscribeCloudCollection('media', 'media', DEFAULT_DATA.media);
           subscribeCloudCollection('bookings', 'bookings', DEFAULT_DATA.bookings);
           subscribeCloudCollection('questions', 'questions', DEFAULT_DATA.questions);
+          subscribeCloudCollection('quizBank', 'quizBank', DEFAULT_DATA.quizBank);
+          subscribeCloudCollection('honorRoll', 'honorRoll', DEFAULT_DATA.honorRoll);
+          try {
+            fbDb.collection('settings').doc('vip').onSnapshot((doc) => {
+              if (doc.exists && doc.data().code) {
+                appData.vipCode = doc.data().code;
+                const inp = document.getElementById('admVipCodeInput');
+                if (inp) inp.value = appData.vipCode;
+              }
+            }, () => {});
+          } catch (e) {}
         }
       } catch (err) {
         cloudReady = false;
@@ -1249,7 +1411,8 @@
           if (stateKey === 'books') renderBooks();
           if (stateKey === 'audios') renderAudioSection();
           if (stateKey === 'media') renderMedia();
-          if (stateKey === 'bookings' || stateKey === 'questions') renderAdminPanels();
+          if (stateKey === 'honorRoll') renderHonorRoll();
+          if (stateKey === 'bookings' || stateKey === 'questions' || stateKey === 'quizBank' || stateKey === 'honorRoll') renderAdminPanels();
         }, () => {});
       } catch (e) {}
     }
@@ -1269,6 +1432,46 @@
         showToast('تم الحفظ محليًا. تأكد من تفعيل Firestore Database في Firebase ليظهر للطلاب.', 'error');
         return false;
       }
+    }
+
+    async function cloudDeleteItem(colName, id) {
+      if (!fbDb) return;
+      try { await fbDb.collection(colName).doc(id).delete(); } catch (e) {}
+    }
+
+    function isVipUnlocked() {
+      if (currentTeacherUser) return true;
+      try {
+        return (localStorage.getItem('albaleeg_vip_unlocked') || '').toUpperCase() === (appData.vipCode || 'BALEEG2026').toUpperCase();
+      } catch (e) { return false; }
+    }
+
+    function updateVipBadge() {
+      const lbl = document.getElementById('vipStatusBtnText');
+      if (lbl) lbl.textContent = isVipUnlocked() ? 'تم تفعيل كود المجموعة ✓' : 'تفعيل كود المجموعة الحصري';
+    }
+
+    function renderHonorRoll() {
+      const grid = document.getElementById('honorRollGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      const list = (appData.honorRoll || []).slice(0, 8);
+      if (list.length === 0) {
+        grid.innerHTML = '<div class="sm:col-span-2 lg:col-span-4 text-center text-sm font-bold text-slate-500 py-4">كن أول طالب يدخل لوحة شرف البليغ بحل الامتحان الإلكتروني!</div>';
+        return;
+      }
+      list.forEach((st, idx) => {
+        const card = document.createElement('div');
+        card.className = 'bg-gradient-to-br from-gold-100/60 to-white rounded-2xl p-4 border border-gold-400/40 flex items-center gap-3';
+        card.innerHTML = `
+          <div class="w-10 h-10 rounded-xl bg-navy-800 text-gold-400 font-black flex items-center justify-center shrink-0">#${idx + 1}</div>
+          <div class="min-w-0">
+            <div class="text-sm font-black text-navy-800 truncate">${escapeHtml(st.name)}</div>
+            <div class="text-xs font-bold text-azhar-700">${escapeHtml(st.category)} • ${escapeHtml(st.percent)}% (${escapeHtml(st.score)})</div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
     }
 
     function updateAdminAuthUI() {
@@ -1364,6 +1567,8 @@
       document.getElementById('statAudios').textContent = appData.audios.length;
       document.getElementById('statMedia').textContent = appData.media.length;
       document.getElementById('statBookings').textContent = appData.bookings.length;
+      renderHonorRoll();
+      updateVipBadge();
       document.getElementById('questionsCountHint').textContent = `إجمالي الأسئلة على السبورة: ${appData.questions.length}`;
 
       const board = document.getElementById('qaBoardContainer');
@@ -1413,7 +1618,7 @@
           <div class="p-6 space-y-3">
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-2.5 py-1 rounded-lg bg-azhar-50 text-azhar-700 text-xs font-extrabold">${escapeHtml(book.grade)}</span>
-              <span class="px-2.5 py-1 rounded-lg bg-gold-100 text-gold-600 text-xs font-extrabold">${escapeHtml(book.branch)}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-gold-100 text-gold-600 text-xs font-extrabold">${escapeHtml(book.branch)}</span>${book.vip ? '<span class="px-2 py-1 rounded-lg bg-navy-800 text-gold-400 text-[11px] font-black">حصري 🔒</span>' : ''}
             </div>
             <h3 class="text-lg font-black text-navy-800 leading-snug">${escapeHtml(book.title)}</h3>
             <p class="text-xs font-bold text-slate-400">${escapeHtml(book.edition || 'سلسلة البليغ')}</p>
@@ -1431,6 +1636,7 @@
         btn.addEventListener('click', () => {
           const b = appData.books.find(x => x.id === btn.dataset.openBook);
           if (!b) return;
+          if (b.vip && !isVipUnlocked()) { document.getElementById('vipModal').classList.remove('hidden'); showToast('هذا الكتاب حصري لطلاب المجموعة — أدخل الكود لفتحه.', 'error'); return; }
           openModal(`${b.grade} • ${b.branch}`, b.title, `<div class="text-slate-700 text-sm sm:text-base leading-loose whitespace-pre-line font-semibold">${escapeHtml(b.content)}</div>`, b.url);
         });
       });
@@ -1481,6 +1687,7 @@
         btn.addEventListener('click', () => {
           const item = appData.media.find(m => m.id === btn.dataset.openMedia);
           if (!item) return;
+          if (item.vip && !isVipUnlocked()) { document.getElementById('vipModal').classList.remove('hidden'); showToast('هذا المحتوى حصري لطلاب المجموعة — أدخل الكود لفتحه.', 'error'); return; }
           if (item.type === 'video') {
             const embed = toYoutubeEmbed(item.url);
             const html = embed
@@ -1609,6 +1816,7 @@
     function toggleAudioPlayback() {
       const current = appData.audios.find(a => a.id === activeAudioId);
       if (!current) return;
+      if (current.vip && !isVipUnlocked()) { document.getElementById('vipModal').classList.remove('hidden'); showToast('هذه المحاضرة حصرية لطلاب المجموعة — أدخل الكود للاستماع.', 'error'); return; }
       if (isPlaying) { stopAllAudio(); return; }
 
       isPlaying = true;
@@ -1720,6 +1928,14 @@
       document.getElementById('resultSubtext').textContent = 'تحت إشراف الأستاذ طاهر محمود محمد شعبان — سلسلة البليغ الأزهري';
       document.getElementById('resultScoreText').textContent = `${quizScore} / ${quizList.length}`;
       document.getElementById('resultPercentText').textContent = `${pct}%`;
+      if (pct >= 80) {
+        const catName = document.getElementById('quizCategorySelect').value === 'all' ? 'شامل' : document.getElementById('quizCategorySelect').value;
+        const hItem = { id: `h-${Date.now()}`, name: student, category: catName, score: `${quizScore} / ${quizList.length}`, percent: pct };
+        if (!Array.isArray(appData.honorRoll)) appData.honorRoll = [];
+        appData.honorRoll.unshift(hItem);
+        saveState(); cloudSaveItem('honorRoll', hItem); renderHonorRoll();
+        showToast('أحسنت! تم إدراج اسمك في لوحة شرف أوائل البليغ!');
+      }
     }
 
     // ==================== ADMIN ====================
@@ -1749,7 +1965,7 @@
           <td class="p-3 text-slate-600 font-semibold">${escapeHtml(bk.mode)}</td>
           <td class="p-3 font-bold" dir="ltr">${escapeHtml(bk.phone)}</td>
           <td class="p-3"><span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${confirmed ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${escapeHtml(bk.status)}</span></td>
-          <td class="p-3"><button type="button" data-toggle-bk="${bk.id}" class="toggle-bk-btn px-3 py-1.5 rounded-lg text-xs font-extrabold ${confirmed ? 'bg-slate-100 text-slate-700' : 'bg-emerald-600 text-white'}">${confirmed ? 'إلغاء التأكيد' : 'تأكيد'}</button></td>
+          <td class="p-3 flex items-center gap-1.5"><button type="button" data-toggle-bk="${bk.id}" class="toggle-bk-btn px-3 py-1.5 rounded-lg text-xs font-extrabold ${confirmed ? 'bg-slate-100 text-slate-700' : 'bg-emerald-600 text-white'}">${confirmed ? 'إلغاء' : 'تأكيد'}</button><button type="button" data-del-col="bookings" data-del-id="${bk.id}" class="del-item-btn px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-rose-50 text-rose-700 hover:bg-rose-100">حذف</button></td>
         `;
         tbody.appendChild(tr);
       });
@@ -1783,6 +1999,50 @@
           if (qObj && inp) { qObj.answer = inp.value.trim(); saveState(); cloudSaveItem('questions', qObj); renderAdminPanels(); renderHomeStatsAndQA(); showToast('تم نشر الرد لكل الطلاب بنجاح!'); }
         });
       });
+
+      // Render Delete Management Lists
+      renderDeleteList('adminBooksManageList', appData.books, 'books', x => `${x.title} (${x.grade})${x.vip ? ' 🔒' : ''}`);
+      renderDeleteList('adminAudiosManageList', appData.audios, 'audios', x => `${x.title} (${x.grade})${x.vip ? ' 🔒' : ''}`);
+      renderDeleteList('adminMediaManageList', appData.media, 'media', x => `${x.title} (${x.type === 'video' ? 'فيديو' : 'صورة'})${x.vip ? ' 🔒' : ''}`);
+      renderDeleteList('adminQuizManageList', appData.quizBank, 'quizBank', x => `[${x.category}] ${x.question}`);
+      renderDeleteList('adminHonorManageList', appData.honorRoll || [], 'honorRoll', x => `${x.name} — ${x.percent}% (${x.category})`);
+
+      const vipInp = document.getElementById('admVipCodeInput');
+      if (vipInp) vipInp.value = appData.vipCode || 'BALEEG2026';
+
+      document.querySelectorAll('.del-item-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const col = btn.dataset.delCol;
+          const id = btn.dataset.delId;
+          if (!col || !id) return;
+          appData[col] = (appData[col] || []).filter(item => item.id !== id && item.question !== id);
+          saveState();
+          cloudDeleteItem(col, id);
+          renderAdminPanels();
+          renderHomeStatsAndQA();
+          renderBooks();
+          renderAudioSection();
+          renderMedia();
+          showToast('تم الحذف بنجاح من الموقع والسحابة!');
+        });
+      });
+    }
+
+    function renderDeleteList(containerId, items, colName, labelFn) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      box.innerHTML = '';
+      if (!items || items.length === 0) {
+        box.innerHTML = '<p class="text-xs font-bold text-slate-400">لا توجد عناصر حاليًا.</p>';
+        return;
+      }
+      items.forEach((item, idx) => {
+        const key = item.id || item.question || String(idx);
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200';
+        row.innerHTML = `<span class="text-xs sm:text-sm font-bold text-slate-800 truncate">${escapeHtml(labelFn(item))}</span><button type="button" data-del-col="${colName}" data-del-id="${escapeHtml(key)}" class="del-item-btn px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shrink-0">حذف</button>`;
+        box.appendChild(row);
+      });
     }
 
     function downloadFile(filename, content, mimeType) {
@@ -1802,6 +2062,22 @@
       renderMedia();
       renderPastExams();
       initFirebaseCloud();
+      try {
+        const qrCanvas = document.getElementById('siteQrCanvas');
+        if (window.QRCode && qrCanvas) {
+          QRCode.toCanvas(qrCanvas, 'https://tito55555.github.io/Albaleeg/', { width: 180, margin: 2, color: { dark: '#0c1f3d', light: '#ffffff' } });
+        }
+        const dlQr = document.getElementById('downloadQrBtn');
+        if (dlQr && qrCanvas) {
+          dlQr.addEventListener('click', () => {
+            const a = document.createElement('a');
+            a.download = 'albaleeg_qr.png';
+            a.href = qrCanvas.toDataURL('image/png');
+            document.body.appendChild(a); a.click(); a.remove();
+            showToast('تم تحميل صورة رمز QR للطباعة!');
+          });
+        }
+      } catch (e) {}
       updateAdminAuthUI();
 
       // Teacher Firebase Login / Logout
@@ -1968,7 +2244,8 @@
           branch: document.getElementById('admBookBranch').value,
           url: document.getElementById('admBookUrl').value.trim(),
           content: document.getElementById('admBookContent').value.trim(),
-          edition: 'مضاف حديثًا'
+          edition: 'مضاف حديثًا',
+          vip: document.getElementById('admBookVip').checked
         };
         appData.books.unshift(newBook);
         saveState(); cloudSaveItem('books', newBook); renderHomeStatsAndQA(); renderBooks(); e.target.reset();
@@ -2023,7 +2300,8 @@
           grade: document.getElementById('admAudioGrade').value,
           notes: document.getElementById('admAudioNotes').value.trim(),
           duration: pendingAudioDataUrl ? 'تسجيل جديد' : '02:00',
-          audioUrl: pendingAudioDataUrl
+          audioUrl: pendingAudioDataUrl,
+          vip: document.getElementById('admAudioVip').checked
         };
         appData.audios.unshift(item);
         activeAudioId = item.id; pendingAudioDataUrl = null;
@@ -2051,7 +2329,8 @@
           title: document.getElementById('admMediaTitle').value.trim(),
           desc: document.getElementById('admMediaDesc').value.trim(),
           url: type === 'photo' ? (pendingImageDataUrl || urlVal || BOOKS_IMG) : urlVal,
-          thumb: pendingImageDataUrl || (type === 'video' ? AZHAR_IMG : BOOKS_IMG)
+          thumb: pendingImageDataUrl || (type === 'video' ? AZHAR_IMG : BOOKS_IMG),
+          vip: document.getElementById('admMediaVip').checked
         };
         appData.media.unshift(newMedia);
         pendingImageDataUrl = null;
@@ -2066,6 +2345,57 @@
         const csv = '\uFEFF' + [header, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
         downloadFile('حجوزات_موقع_البليغ.csv', csv, 'text/csv;charset=utf-8;');
         showToast('تم تصدير ملف الحجوزات!');
+      });
+
+      // Admin Add Quiz Question
+      document.getElementById('adminQuizForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const qItem = {
+          id: `qz-${Date.now()}`,
+          category: document.getElementById('admQuizCat').value,
+          question: document.getElementById('admQuizQ').value.trim(),
+          options: [
+            document.getElementById('admQuizOpt0').value.trim(),
+            document.getElementById('admQuizOpt1').value.trim(),
+            document.getElementById('admQuizOpt2').value.trim(),
+            document.getElementById('admQuizOpt3').value.trim()
+          ],
+          correct: Number(document.getElementById('admQuizCorrect').value),
+          explanation: document.getElementById('admQuizExp').value.trim()
+        };
+        appData.quizBank.unshift(qItem);
+        saveState(); cloudSaveItem('quizBank', qItem); renderAdminPanels(); e.target.reset();
+        showToast('تمت إضافة السؤال إلى بنك الامتحانات للجميع!');
+      });
+
+      // Admin VIP Code Update
+      document.getElementById('adminVipForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const code = document.getElementById('admVipCodeInput').value.trim().toUpperCase();
+        if (!code) return;
+        appData.vipCode = code;
+        saveState();
+        if (fbDb) { try { await fbDb.collection('settings').doc('vip').set({ code, updatedAt: Date.now() }); } catch (err) {} }
+        showToast(`تم تحديث الكود الحصري إلى: ${code}`);
+      });
+
+      // Student VIP Modal
+      document.getElementById('openVipModalBtn').addEventListener('click', () => document.getElementById('vipModal').classList.remove('hidden'));
+      document.getElementById('closeVipModalBtn').addEventListener('click', () => document.getElementById('vipModal').classList.add('hidden'));
+      document.getElementById('vipModal').addEventListener('click', (e) => { if (e.target.id === 'vipModal') document.getElementById('vipModal').classList.add('hidden'); });
+      document.getElementById('vipUnlockForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = document.getElementById('studentVipInput').value.trim().toUpperCase();
+        const targetCode = (appData.vipCode || 'BALEEG2026').toUpperCase();
+        if (entered === targetCode) {
+          try { localStorage.setItem('albaleeg_vip_unlocked', targetCode); } catch (err) {}
+          document.getElementById('vipModal').classList.add('hidden');
+          e.target.reset();
+          updateVipBadge();
+          showToast('تم تفعيل الكود بنجاح! جميع المذكرات والمحاضرات الحصرية مفتوحة لك الآن.');
+        } else {
+          showToast('الكود غير صحيح، تواصل مع الأستاذ طاهر محمود للحصول على كود هذا الشهر.', 'error');
+        }
       });
 
       document.getElementById('exportBackupBtn').addEventListener('click', () => {
