@@ -420,9 +420,9 @@
             </div>
             <p id="bookingSummaryText" class="text-sm font-bold text-emerald-900"></p>
             <div class="flex flex-wrap gap-2 pt-1">
-              <a id="bookingWhatsappLink" href="https://wa.me/201150496711" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold transition">
-                <i data-lucide="message-circle" class="w-4 h-4"></i>
-                <span>إرسال الحجز للأستاذ عبر واتساب</span>
+              <a id="bookingWhatsappLink" href="https://wa.me/201150496711" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-base font-black shadow-md transition">
+                <i data-lucide="message-circle" class="w-5 h-5"></i>
+                <span>اضغط هنا لإرسال الحجز فورًا على واتساب أ. طاهر</span>
               </a>
               <button id="newBookingBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white border border-emerald-300 text-emerald-800 text-sm font-bold hover:bg-emerald-100 transition">حجز لطالب آخر</button>
             </div>
@@ -1938,11 +1938,15 @@
         document.getElementById('bookingTicketCode').textContent = `كود الحجز: ${code}`;
         document.getElementById('bookingSummaryText').textContent = `الطالب: ${name} — ${grade} (${mode}).`;
         const waMsg = encodeURIComponent(`السلام عليكم أستاذ طاهر محمود، أرغب في تأكيد حجز السنة الدراسية عبر موقع البليغ:\nالاسم: ${name}\nالسنة الدراسية: ${grade}\nالنظام: ${mode}\nالهاتف: ${phone}\nكود الحجز: ${code}`);
-        document.getElementById('bookingWhatsappLink').href = `https://wa.me/201150496711?text=${waMsg}`;
+        const waUrl = `https://wa.me/201150496711?text=${waMsg}`;
+        document.getElementById('bookingWhatsappLink').href = waUrl;
 
         document.getElementById('bookingForm').classList.add('hidden');
-        document.getElementById('bookingSuccessCard').classList.remove('hidden');
-        showToast('تم تسجيل حجز السنة الدراسية بنجاح!');
+        const successCard = document.getElementById('bookingSuccessCard');
+        successCard.classList.remove('hidden');
+        successCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showToast('تم تسجيل حجزك! جارٍ فتح واتساب الأستاذ طاهر...');
+        try { window.open(waUrl, '_blank', 'noopener,noreferrer'); } catch (err) {}
       });
 
       document.getElementById('newBookingBtn').addEventListener('click', () => {
