@@ -147,6 +147,10 @@
 
         <!-- Action Buttons -->
         <div class="flex items-center gap-2">
+          <button id="openAlertsBtn" type="button" class="relative p-2 rounded-xl bg-white/10 hover:bg-white/15 text-champagne-300 border border-champagne-500/30 transition shrink-0" title="رسائل وتنبيهات الأستاذ">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+            <span id="alertsCountDot" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center justify-center">0</span>
+          </button>
           <button id="installAppBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white/10 hover:bg-white/15 text-champagne-300 border border-champagne-500/30 transition shrink-0">
             <i data-lucide="smartphone" class="w-4 h-4"></i>
             <span class="hidden sm:inline">تثبيت التطبيق</span>
@@ -852,6 +856,7 @@
           <button type="button" data-admin-tab="add-media" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-extrabold bg-white/5 border border-white/10 text-slate-300">المرئيات</button>
           <button type="button" data-admin-tab="add-quiz" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-extrabold bg-white/5 border border-white/10 text-slate-300">بنك الامتحانات</button>
           <button type="button" data-admin-tab="manage-qa" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-extrabold bg-white/5 border border-white/10 text-slate-300">الأسئلة والأوائل</button>
+          <button type="button" data-admin-tab="broadcast" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-extrabold bg-white/5 border border-white/10 text-champagne-300">رسائل وتنبيهات الطلاب</button>
           <button type="button" data-admin-tab="vip-settings" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-extrabold bg-white/5 border border-white/10 text-slate-300">الإعلانات والكود والـ QR</button>
         </div>
 
@@ -988,6 +993,67 @@
           <div class="pt-4 border-t border-white/10 space-y-3"><h3 class="text-lg font-black text-champagne-300">إدارة لوحة شرف أوائل البليغ</h3><div id="adminHonorManageList" class="space-y-2"></div></div>
         </div>
 
+        <!-- Admin Tab: Broadcast Messages & Parent Alerts -->
+        <div id="admin-tab-broadcast" class="admin-panel hidden glass-dark rounded-3xl p-6 sm:p-8 space-y-6">
+          <div>
+            <h3 class="text-xl font-black text-white">إرسال رسائل وتنبيهات للطلاب وأولياء الأمور حسب المرحلة</h3>
+            <p class="text-xs sm:text-sm text-slate-400 font-semibold mt-1">اختر المرحلة واكتب رسالتك: تُنشر فورًا كتنبيه داخل الموقع لجميع طلاب المرحلة، وتجهّز لك أزرار إرسال واتساب فورية بأسماء كل طالب وولي أمره.</p>
+          </div>
+          <form id="adminBroadcastForm" class="grid sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-extrabold text-champagne-300 mb-1">المرحلة المستهدفة</label>
+              <select id="bcGradeSelect" class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950/80 border border-white/15 text-white text-sm font-bold">
+                <option value="all">جميع المراحل والطلاب</option>
+                <option value="الأول الإعدادي الأزهري">الأول الإعدادي الأزهري</option>
+                <option value="الثاني الإعدادي الأزهري">الثاني الإعدادي الأزهري</option>
+                <option value="الثالث الإعدادي الأزهري">الثالث الإعدادي الأزهري</option>
+                <option value="الأول الثانوي الأزهري">الأول الثانوي الأزهري</option>
+                <option value="الثاني الثانوي الأزهري">الثاني الثانوي الأزهري</option>
+                <option value="الثالث الثانوي (أزهري / عام)">الثالث الثانوي (أزهري / عام)</option>
+                <option value="السادس الابتدائي">السادس الابتدائي</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-champagne-300 mb-1">الموجَّه إليه</label>
+              <select id="bcAudienceSelect" class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950/80 border border-white/15 text-white text-sm font-bold">
+                <option value="الطالب وولي الأمر">الطالب وولي الأمر</option>
+                <option value="ولي الأمر">رسالة خاصة لولي الأمر</option>
+                <option value="الطالب">تنبيه للطلاب</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-champagne-300 mb-1">عنوان التنبيه *</label>
+              <input id="bcTitleInput" type="text" required placeholder="مثال: موعد مراجعة ليلة الامتحان" class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950/80 border border-white/15 text-white text-sm font-semibold" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-xs font-extrabold text-champagne-300 mb-1">نص الرسالة (يمكنك كتابة {الاسم} ليُستبدل تلقائيًا باسم كل طالب في واتساب) *</label>
+              <textarea id="bcMessageInput" rows="3" required placeholder="مثال: السلام عليكم ولي أمر البطل {الاسم}، نذكركم بموعد حصة المراجعة غدًا الساعة 4 عصرًا — أ. طاهر محمود." class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950/80 border border-white/15 text-white text-sm font-semibold"></textarea>
+            </div>
+            <div class="sm:col-span-3 flex flex-wrap gap-3">
+              <button type="submit" class="px-6 py-3 rounded-xl bg-champagne-500 hover:bg-champagne-400 text-obsidian-950 font-black text-sm inline-flex items-center gap-2 transition">
+                <i data-lucide="megaphone" class="w-4 h-4"></i>
+                <span>نشر التنبيه لكل طلاب المرحلة الآن</span>
+              </button>
+              <button id="copyStagePhonesBtn" type="button" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs sm:text-sm font-extrabold border border-white/15 transition">نسخ كل أرقام هذه المرحلة</button>
+            </div>
+          </form>
+
+          <!-- Smart WhatsApp Sender Queue for Selected Grade -->
+          <div class="pt-5 border-t border-white/10 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-sm font-black text-emerald-400">إرسال الرسالة عبر واتساب لأعضاء هذه المرحلة (بضغطة لكل طالب):</h4>
+              <span id="bcRecipientsCount" class="text-xs font-bold text-slate-400"></span>
+            </div>
+            <div id="bcWhatsappQueue" class="grid sm:grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <!-- Sent Alerts History (with Delete) -->
+          <div class="pt-5 border-t border-white/10 space-y-3">
+            <h4 class="text-sm font-black text-champagne-300">التنبيهات المنشورة حاليًا على الموقع (حذف)</h4>
+            <div id="adminBroadcastsManageList" class="space-y-2"></div>
+          </div>
+        </div>
+
         <!-- Admin Tab 7: Announcement, VIP Code & QR -->
         <div id="admin-tab-vip-settings" class="admin-panel hidden glass-dark rounded-3xl p-6 sm:p-8 space-y-6">
           <div class="space-y-3">
@@ -1056,6 +1122,32 @@
           <div class="text-slate-300">1. اضغط <strong>النقاط الثلاث (⋮)</strong> أعلى المتصفح.</div>
           <div class="text-slate-300">2. اختر <strong>«تثبيت التطبيق»</strong> أو <strong>«الإضافة إلى الشاشة الرئيسية»</strong>.</div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Alerts & Teacher Messages Modal -->
+  <div id="alertsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-dark rounded-3xl max-w-lg w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="bg-obsidian-950/90 px-6 py-4 flex items-center justify-between border-b border-white/10">
+        <div class="flex items-center gap-2 text-champagne-300 font-black text-lg">
+          <i data-lucide="bell" class="w-5 h-5"></i>
+          <span>رسائل وتنبيهات الأستاذ طاهر</span>
+        </div>
+        <button id="closeAlertsModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-3">
+        <select id="studentAlertGradeFilter" class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950/80 border border-white/15 text-white text-xs sm:text-sm font-bold">
+          <option value="all">عرض تنبيهات جميع المراحل</option>
+          <option value="الأول الإعدادي الأزهري">الأول الإعدادي الأزهري</option>
+          <option value="الثاني الإعدادي الأزهري">الثاني الإعدادي الأزهري</option>
+          <option value="الثالث الإعدادي الأزهري">الثالث الإعدادي الأزهري</option>
+          <option value="الأول الثانوي الأزهري">الأول الثانوي الأزهري</option>
+          <option value="الثاني الثانوي الأزهري">الثاني الثانوي الأزهري</option>
+          <option value="الثالث الثانوي (أزهري / عام)">الثالث الثانوي (أزهري / عام)</option>
+          <option value="السادس الابتدائي">السادس الابتدائي</option>
+        </select>
+        <div id="studentAlertsList" class="space-y-3"></div>
       </div>
     </div>
   </div>
@@ -1141,7 +1233,10 @@
         { id: 'h-2', name: 'مريم طارق عبد الله', category: 'البلاغة الأزهرية', score: '5 / 6', percent: 83 }
       ],
       vipCode: 'BALEEG2026',
-      announcement: 'باب حجز العام الدراسي 2026 / 2027 مفتوح الآن — احصل على رقمك المتسلسل وبطاقة العضوية الفورية!'
+      announcement: 'باب حجز العام الدراسي 2026 / 2027 مفتوح الآن — احصل على رقمك المتسلسل وبطاقة العضوية الفورية!',
+      broadcasts: [
+        { id: 'bc-1', grade: 'all', audience: 'الطالب وولي الأمر', title: 'أهلاً بكم في العام الدراسي الجديد', message: 'أبنائي الطلاب وأولياء الأمور الكرام، نتمنى لكم عامًا مليئًا بالتفوق والدرجات النهائية في اللغة العربية — أ. طاهر محمود محمد شعبان.', dateText: 'إشعار رسمي' }
+      ]
     };
 
     const FIREBASE_CONFIG = {
@@ -1214,6 +1309,7 @@
           subscribeCloud('questions', 'questions', DEFAULT_DATA.questions);
           subscribeCloud('quizBank', 'quizBank', DEFAULT_DATA.quizBank);
           subscribeCloud('honorRoll', 'honorRoll', DEFAULT_DATA.honorRoll);
+          subscribeCloud('broadcasts', 'broadcasts', DEFAULT_DATA.broadcasts);
 
           // Live Bookings (strictly cloud-sourced when available, sorted by serialNumber desc)
           fbDb.collection('bookings').onSnapshot((snap) => {
@@ -1261,6 +1357,7 @@
           if (key === 'audios') renderAudioSection();
           if (key === 'media') renderMedia();
           if (key === 'honorRoll') renderHonorRoll();
+          if (key === 'broadcasts') renderStudentAlerts();
           renderAdminPanels();
         }, () => {});
       } catch (e) {}
@@ -1355,6 +1452,7 @@
       document.getElementById('questionsCountHint').textContent = `إجمالي الأسئلة على السبورة: ${appData.questions.length}`;
       renderHonorRoll();
       updateVipBadge();
+      renderStudentAlerts();
 
       const board = document.getElementById('qaBoardContainer');
       board.innerHTML = '';
@@ -1391,6 +1489,77 @@
           </div>
         `;
         grid.appendChild(card);
+      });
+    }
+
+    function renderStudentAlerts() {
+      const all = appData.broadcasts || [];
+      const dot = document.getElementById('alertsCountDot');
+      if (dot) {
+        if (all.length > 0) { dot.textContent = all.length; dot.classList.remove('hidden'); }
+        else dot.classList.add('hidden');
+      }
+      const listEl = document.getElementById('studentAlertsList');
+      if (!listEl) return;
+      const gFilter = document.getElementById('studentAlertGradeFilter')?.value || 'all';
+      const filtered = all.filter(a => gFilter === 'all' || a.grade === 'all' || a.grade === gFilter);
+      listEl.innerHTML = '';
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="text-center text-xs font-bold text-slate-400 py-6">لا توجد تنبيهات جديدة لهذه المرحلة حاليًا.</div>';
+        return;
+      }
+      filtered.forEach(a => {
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-2xl bg-white/5 border border-champagne-500/25 space-y-2';
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-champagne-500/20 text-champagne-300 text-[11px] font-extrabold">${escapeHtml(a.grade === 'all' ? 'جميع المراحل' : a.grade)}</span>
+            <span class="text-[11px] font-bold text-emerald-400">${escapeHtml(a.audience || 'تنبيه عام')}</span>
+          </div>
+          <h4 class="text-sm font-black text-white">${escapeHtml(a.title)}</h4>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(a.message)}</p>
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    function normalizeEgyptPhone(raw) {
+      const digits = String(raw || '').replace(/\D/g, '');
+      if (digits.startsWith('20')) return digits;
+      if (digits.startsWith('0')) return '2' + digits;
+      return '20' + digits;
+    }
+
+    function renderBroadcastQueue() {
+      const grade = document.getElementById('bcGradeSelect')?.value || 'all';
+      const msgTemplate = (document.getElementById('bcMessageInput')?.value || '').trim() || 'السلام عليكم ولي أمر الطالب {الاسم}، رسالة من الأستاذ طاهر محمود — موقع البليغ.';
+      const students = (appData.bookings || []).filter(b => grade === 'all' || b.grade === grade);
+      const countEl = document.getElementById('bcRecipientsCount');
+      if (countEl) countEl.textContent = `عدد المسجلين في هذه المرحلة: ${students.length}`;
+      const qBox = document.getElementById('bcWhatsappQueue');
+      if (!qBox) return;
+      qBox.innerHTML = '';
+      if (!students.length) {
+        qBox.innerHTML = '<div class="sm:col-span-2 text-xs font-bold text-slate-400 p-4 rounded-xl bg-obsidian-950/60 border border-white/10">لا يوجد طلاب مسجلون في هذه المرحلة بعد.</div>';
+        return;
+      }
+      students.forEach(st => {
+        const personalMsg = msgTemplate.replace(/\{الاسم\}/g, st.name || 'الطالب');
+        const waUrl = `https://wa.me/${normalizeEgyptPhone(st.phone)}?text=${encodeURIComponent(personalMsg)}`;
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 p-3 rounded-xl bg-obsidian-950/70 border border-white/10';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-xs font-black text-white truncate">#${escapeHtml(st.serialNumber || st.id)} — ${escapeHtml(st.name)}</div>
+            <div class="text-[11px] font-bold text-slate-400" dir="ltr">${escapeHtml(st.phone)}</div>
+          </div>
+          <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="bc-wa-send px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black shrink-0 transition">إرسال واتساب</a>
+        `;
+        row.querySelector('.bc-wa-send').addEventListener('click', (e) => {
+          e.currentTarget.textContent = 'تم الفتح ✓';
+          e.currentTarget.className = 'bc-wa-send px-3 py-2 rounded-lg bg-white/15 text-emerald-300 text-xs font-black shrink-0';
+        });
+        qBox.appendChild(row);
       });
     }
 
@@ -1807,6 +1976,8 @@
       renderDeleteList('adminMediaManageList', appData.media, 'media', x => `${x.title} (${x.type === 'video' ? 'فيديو' : 'صورة'})${x.vip ? ' 🔒' : ''}`);
       renderDeleteList('adminQuizManageList', appData.quizBank, 'quizBank', x => `[${x.category}] ${x.question}`);
       renderDeleteList('adminHonorManageList', appData.honorRoll || [], 'honorRoll', x => `${x.name} — ${x.percent}% (${x.category})`);
+      renderDeleteList('adminBroadcastsManageList', appData.broadcasts || [], 'broadcasts', x => `[${x.grade === 'all' ? 'الكل' : x.grade}] ${x.title}`);
+      renderBroadcastQueue();
 
       const vipInp = document.getElementById('admVipCodeInput'); if (vipInp) vipInp.value = appData.vipCode || 'BALEEG2026';
       const annInp = document.getElementById('admAnnouncementInput'); if (annInp) annInp.value = appData.announcement || '';
@@ -1933,8 +2104,10 @@
         card.scrollIntoView({ behavior: 'smooth', block: 'center' });
         submitBtn.disabled = false;
         try { if (window.confetti) confetti({ particleCount: 100, spread: 75, origin: { y: 0.6 } }); } catch (err) {}
-        showToast(`ألف مبروك يا بطل! رقمك المتسلسل هو #${serialNumber}`);
-        try { window.open(waUrl, '_blank', 'noopener,noreferrer'); } catch (err) {}
+        showToast(`تم الحجز! رقمك #${serialNumber} — جارٍ التحويل إلى واتساب الأستاذ طاهر الآن...`);
+        setTimeout(() => {
+          window.location.href = waUrl;
+        }, 600);
       });
 
       document.getElementById('downloadStudentPassBtn').addEventListener('click', () => {
@@ -2060,6 +2233,53 @@
         e.preventDefault();
         const item = { id: `qz-${Date.now()}`, category: document.getElementById('admQuizCat').value, question: document.getElementById('admQuizQ').value.trim(), options: [0,1,2,3].map(i => document.getElementById(`admQuizOpt${i}`).value.trim()), correct: Number(document.getElementById('admQuizCorrect').value), explanation: document.getElementById('admQuizExp').value.trim() };
         appData.quizBank.unshift(item); saveState(); cloudSave('quizBank', item); renderAdminPanels(); e.target.reset(); showToast('تمت إضافة السؤال لبنك الامتحانات!');
+      });
+
+      // Student Alerts Modal
+      document.getElementById('openAlertsBtn').addEventListener('click', () => { renderStudentAlerts(); document.getElementById('alertsModal').classList.remove('hidden'); });
+      document.getElementById('closeAlertsModalBtn').addEventListener('click', () => document.getElementById('alertsModal').classList.add('hidden'));
+      document.getElementById('alertsModal').addEventListener('click', (e) => { if (e.target.id === 'alertsModal') document.getElementById('alertsModal').classList.add('hidden'); });
+      document.getElementById('studentAlertGradeFilter').addEventListener('change', renderStudentAlerts);
+
+      // Admin Broadcast Form & Live WhatsApp Queue
+      document.getElementById('bcGradeSelect').addEventListener('change', renderBroadcastQueue);
+      document.getElementById('bcMessageInput').addEventListener('input', renderBroadcastQueue);
+      document.getElementById('adminBroadcastForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const item = {
+          id: `bc-${Date.now()}`,
+          grade: document.getElementById('bcGradeSelect').value,
+          audience: document.getElementById('bcAudienceSelect').value,
+          title: document.getElementById('bcTitleInput').value.trim(),
+          message: document.getElementById('bcMessageInput').value.trim(),
+          dateText: new Date().toLocaleDateString('ar-EG'),
+          createdAt: Date.now()
+        };
+        if (!Array.isArray(appData.broadcasts)) appData.broadcasts = [];
+        appData.broadcasts.unshift(item);
+        // Also mirror latest title into top announcement ribbon!
+        appData.announcement = `${item.title}: ${item.message}`;
+        document.getElementById('liveAnnouncementBar').textContent = appData.announcement;
+        saveState();
+        cloudSave('broadcasts', item);
+        if (fbDb) { try { fbDb.collection('settings').doc('announcement').set({ text: appData.announcement, updatedAt: Date.now() }); } catch (err) {} }
+        renderStudentAlerts();
+        renderAdminPanels();
+        renderBroadcastQueue();
+        showToast('تم نشر التنبيه لكل طلاب المرحلة وتجهيز أزرار واتساب بالأسفل!');
+      });
+
+      document.getElementById('copyStagePhonesBtn').addEventListener('click', () => {
+        const grade = document.getElementById('bcGradeSelect').value;
+        const phones = (appData.bookings || []).filter(b => grade === 'all' || b.grade === grade).map(b => b.phone).filter(Boolean);
+        if (!phones.length) { showToast('لا توجد أرقام مسجلة في هذه المرحلة بعد.', 'error'); return; }
+        const text = phones.join('\n');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(`تم نسخ ${phones.length} رقم بنجاح!`)).catch(() => {});
+        } else {
+          const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+          showToast(`تم نسخ ${phones.length} رقم بنجاح!`);
+        }
       });
 
       document.getElementById('adminAnnouncementForm').addEventListener('submit', async (e) => {
